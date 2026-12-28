@@ -1,11 +1,13 @@
 package rsbe
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"sort"
 	"testing"
 
 	"github.com/nyudlts/go-rsbe-client/rsbe/internal/testutils"
+	"github.com/stretchr/testify/assert"
 )
 
 var batchToCreate = BatchEntry{
@@ -436,4 +438,25 @@ func TestBatchDeleteFunc(t *testing.T) {
 		}
 
 	})
+}
+
+func TestBatchExternalTicketRef(t *testing.T) {
+	var batch BatchEntry
+	if err := json.Unmarshal([]byte(`{"external_ticket_ref":"DL-123","lock_version":7}`), &batch); err != nil {
+		t.Fatal(err)
+	}
+	assert.Equal(t, "DL-123", batch.ExternalTicketRef)
+
+	data, err := json.Marshal(batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assert.JSONEq(t, `{"external_ticket_ref":"DL-123","lock_version":7}`, string(data))
+
+	batch.ExternalTicketRef = ""
+	data, err = json.Marshal(batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assert.JSONEq(t, `{"lock_version":7}`, string(data))
 }
